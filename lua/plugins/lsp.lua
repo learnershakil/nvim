@@ -31,20 +31,6 @@ return {
     dependencies = { "williamboman/mason.nvim", "neovim/nvim-lspconfig" },
     event = { "BufReadPost", "BufNewFile" },
     config = function()
-      require("mason-lspconfig").setup({
-        ensure_installed = {
-          "lua_ls",
-          "ts_ls",
-          "pyright",
-          "tailwindcss",
-          "html",
-          "cssls",
-          "jsonls",
-        },
-        automatic_installation = false,
-      })
-
-      local lspconfig = require("lspconfig")
       local capabilities = vim.lsp.protocol.make_client_capabilities()
 
       -- Enhance capabilities with blink.cmp if available
@@ -61,65 +47,58 @@ return {
         end
       end
 
-      -- Lua
-      lspconfig.lua_ls.setup({
-        capabilities = capabilities,
-        on_attach = on_attach,
-        settings = {
-          Lua = {
-            runtime = { version = "LuaJIT" },
-            workspace = {
-              checkThirdParty = false,
-              library = { vim.env.VIMRUNTIME },
-            },
-            completion = { callSnippet = "Replace" },
-            diagnostics = { globals = { "vim" } },
-            telemetry = { enable = false },
-          },
+      local function get_config(server_name)
+        local config = {
+          capabilities = capabilities,
+          on_attach = on_attach,
+        }
+        
+        if server_name == "lua_ls" then
+          config.settings = {
+            Lua = {
+              runtime = { version = "LuaJIT" },
+              workspace = {
+                checkThirdParty = false,
+                library = { vim.env.VIMRUNTIME },
+              },
+              completion = { callSnippet = "Replace" },
+              diagnostics = { globals = { "vim" } },
+              telemetry = { enable = false },
+            }
+          }
+        elseif server_name == "pyright" then
+          config.settings = {
+            python = {
+              analysis = {
+                typeCheckingMode = "basic",
+                autoSearchPaths = true,
+                useLibraryCodeForTypes = true,
+              },
+            }
+          }
+        elseif server_name == "jsonls" then
+          config.settings = {
+            json = { validate = { enable = true } },
+          }
+        end
+        return config
+      end
+
+      require("mason-lspconfig").setup({
+        ensure_installed = {
+          "lua_ls",
+          "ts_ls",
+          "pyright",
+          "tailwindcss",
+          "html",
+          "cssls",
+          "jsonls",
         },
-      })
-
-      -- TypeScript / JavaScript
-      lspconfig.ts_ls.setup({
-        capabilities = capabilities,
-        on_attach = on_attach,
-        filetypes = {
-          "javascript",
-          "javascriptreact",
-          "typescript",
-          "typescriptreact",
-        },
-      })
-
-      -- Python
-      lspconfig.pyright.setup({
-        capabilities = capabilities,
-        on_attach = on_attach,
-        settings = {
-          python = {
-            analysis = {
-              typeCheckingMode = "basic",
-              autoSearchPaths = true,
-              useLibraryCodeForTypes = true,
-            },
-          },
-        },
-      })
-
-      -- Tailwind CSS
-      lspconfig.tailwindcss.setup({
-        capabilities = capabilities,
-        on_attach = on_attach,
-      })
-
-      -- HTML / CSS / JSON
-      lspconfig.html.setup({ capabilities = capabilities, on_attach = on_attach })
-      lspconfig.cssls.setup({ capabilities = capabilities, on_attach = on_attach })
-      lspconfig.jsonls.setup({
-        capabilities = capabilities,
-        on_attach = on_attach,
-        settings = {
-          json = { validate = { enable = true } },
+        automatic_installation = false,
+        handlers = {
+          function(server_name)
+            require("lspconfig")[server_name].setup(get_config(server_name))
+          end,
         },
       })
 

@@ -153,6 +153,25 @@ return {
           },
         },
       },
+      event_handlers = {
+        {
+          event = "file_opened",
+          handler = function()
+            -- Auto close the Neo-tree window after opening a file (optional, keeping it open for now)
+            -- require("neo-tree.command").execute({ action = "close" })
+            
+            -- Close any empty [No Name] buffers
+            for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+              if vim.api.nvim_buf_is_valid(buf) and vim.api.nvim_buf_get_name(buf) == "" and vim.api.nvim_buf_get_option(buf, "buftype") == "" and vim.api.nvim_buf_line_count(buf) == 1 then
+                local lines = vim.api.nvim_buf_get_lines(buf, 0, 1, false)
+                if #lines == 1 and lines[1] == "" then
+                   pcall(vim.api.nvim_buf_delete, buf, { force = true })
+                end
+              end
+            end
+          end
+        },
+      },
     },
   },
 
