@@ -5,7 +5,7 @@
 
 return {
   -- ════════════════════════════════════════════════════════════════════════
-  -- Catppuccin Theme (with Transparency)
+  -- Catppuccin Theme (Vibrant with Transparency)
   -- ════════════════════════════════════════════════════════════════════════
   {
     "catppuccin/nvim",
@@ -22,19 +22,42 @@ return {
         shade = "dark",
         percentage = 0.15,
       },
+      no_italic = false,
+      no_bold = false,
+      no_underline = false,
       styles = {
         comments = { "italic" },
-        conditionals = { "italic" },
-        loops = {},
+        conditionals = { "italic", "bold" },
+        loops = { "bold" },
         functions = { "bold" },
-        keywords = { "italic" },
+        keywords = { "italic", "bold" },
         strings = {},
         variables = {},
-        numbers = {},
-        booleans = { "bold" },
+        numbers = { "bold" },
+        booleans = { "bold", "italic" },
         properties = {},
         types = { "bold" },
-        operators = {},
+        operators = { "bold" },
+      },
+      -- Enhanced color overrides for more vibrancy
+      color_overrides = {
+        mocha = {
+          -- Slightly more saturated/vibrant colors
+          rosewater = "#f5e0dc",
+          flamingo = "#f2cdcd",
+          pink = "#f5c2e7",
+          mauve = "#cba6f7",
+          red = "#f38ba8",
+          maroon = "#eba0ac",
+          peach = "#fab387",
+          yellow = "#f9e2af",
+          green = "#a6e3a1",
+          teal = "#94e2d5",
+          sky = "#89dceb",
+          sapphire = "#74c7ec",
+          blue = "#89b4fa",
+          lavender = "#b4befe",
+        },
       },
       integrations = {
         blink_cmp = true,
@@ -60,15 +83,26 @@ return {
             warnings = { "undercurl" },
             information = { "undercurl" },
           },
+          inlay_hints = {
+            background = true,
+          },
         },
         neotree = true,
         noice = true,
         notify = true,
+        rainbow_delimiters = true,
+        semantic_tokens = true,
         telescope = {
           enabled = true,
         },
         treesitter = true,
+        treesitter_context = true,
         which_key = true,
+        indent_blankline = {
+          enabled = true,
+          scope_color = "lavender",
+          colored_indent_levels = false,
+        },
       },
       custom_highlights = function(colors)
         return {
@@ -81,9 +115,110 @@ return {
           
           -- Transparent backgrounds for various UI elements
           SignColumn = { bg = "NONE" },
-          LineNr = { bg = "NONE" },
+          LineNr = { bg = "NONE", fg = colors.overlay0 },
           CursorLineNr = { bg = "NONE", fg = colors.peach, bold = true },
           CursorLine = { bg = colors.surface0 },
+          
+          -- ═══════════════════════════════════════════════════════
+          -- Enhanced Syntax Highlighting (Vibrant & Colorful)
+          -- ═══════════════════════════════════════════════════════
+          
+          -- Keywords (purple/mauve - bold & italic)
+          ["@keyword"] = { fg = colors.mauve, bold = true, italic = true },
+          ["@keyword.function"] = { fg = colors.mauve, bold = true, italic = true },
+          ["@keyword.return"] = { fg = colors.mauve, bold = true, italic = true },
+          ["@keyword.operator"] = { fg = colors.mauve, bold = true },
+          ["@keyword.conditional"] = { fg = colors.mauve, bold = true, italic = true },
+          ["@keyword.repeat"] = { fg = colors.mauve, bold = true, italic = true },
+          ["@keyword.import"] = { fg = colors.mauve, italic = true },
+          
+          -- Functions (blue - bold)
+          ["@function"] = { fg = colors.blue, bold = true },
+          ["@function.call"] = { fg = colors.blue, bold = true },
+          ["@function.method"] = { fg = colors.blue, bold = true },
+          ["@function.method.call"] = { fg = colors.blue, bold = true },
+          ["@function.builtin"] = { fg = colors.peach, bold = true },
+          ["@function.macro"] = { fg = colors.teal, bold = true },
+          
+          -- Methods (sapphire - bold) 
+          ["@method"] = { fg = colors.sapphire, bold = true },
+          ["@method.call"] = { fg = colors.sapphire, bold = true },
+
+          -- Strings (green)
+          ["@string"] = { fg = colors.green },
+          ["@string.documentation"] = { fg = colors.green, italic = true },
+          ["@string.regex"] = { fg = colors.peach },
+          ["@string.escape"] = { fg = colors.pink, bold = true },
+          ["@string.special"] = { fg = colors.pink },
+          
+          -- Variables (text/white - clear and readable)
+          ["@variable"] = { fg = colors.text },
+          ["@variable.builtin"] = { fg = colors.red, italic = true },
+          ["@variable.parameter"] = { fg = colors.maroon, italic = true },
+          ["@variable.member"] = { fg = colors.lavender },
+          
+          -- Types (yellow - bold)
+          ["@type"] = { fg = colors.yellow, bold = true },
+          ["@type.builtin"] = { fg = colors.yellow, bold = true, italic = true },
+          ["@type.definition"] = { fg = colors.yellow, bold = true },
+          
+          -- Classes & Constructors (peach/yellow)
+          ["@constructor"] = { fg = colors.sapphire, bold = true },
+          ["@class"] = { fg = colors.yellow, bold = true },
+          
+          -- Constants & Numbers (peach)
+          ["@constant"] = { fg = colors.peach, bold = true },
+          ["@constant.builtin"] = { fg = colors.peach, bold = true, italic = true },
+          ["@number"] = { fg = colors.peach, bold = true },
+          ["@number.float"] = { fg = colors.peach, bold = true },
+          ["@boolean"] = { fg = colors.peach, bold = true, italic = true },
+          
+          -- Properties & Fields (lavender)
+          ["@property"] = { fg = colors.lavender },
+          ["@field"] = { fg = colors.lavender },
+          
+          -- Operators (sky)
+          ["@operator"] = { fg = colors.sky, bold = true },
+          
+          -- Punctuation (overlay2 - subtle)
+          ["@punctuation.bracket"] = { fg = colors.overlay2 },
+          ["@punctuation.delimiter"] = { fg = colors.overlay2 },
+          ["@punctuation.special"] = { fg = colors.sky },
+          
+          -- Comments (overlay0 - italic)
+          ["@comment"] = { fg = colors.overlay0, italic = true },
+          ["@comment.todo"] = { fg = colors.yellow, bg = colors.surface0, bold = true },
+          ["@comment.note"] = { fg = colors.blue, bg = colors.surface0, bold = true },
+          ["@comment.warning"] = { fg = colors.peach, bg = colors.surface0, bold = true },
+          ["@comment.error"] = { fg = colors.red, bg = colors.surface0, bold = true },
+          
+          -- Tags (HTML/JSX)
+          ["@tag"] = { fg = colors.mauve, bold = true },
+          ["@tag.attribute"] = { fg = colors.teal, italic = true },
+          ["@tag.delimiter"] = { fg = colors.sky },
+          
+          -- Namespace
+          ["@namespace"] = { fg = colors.lavender, italic = true },
+          ["@module"] = { fg = colors.lavender, italic = true },
+          
+          -- Annotations
+          ["@attribute"] = { fg = colors.yellow, italic = true },
+          ["@annotation"] = { fg = colors.yellow, italic = true },
+          
+          -- ═══════════════════════════════════════════════════════
+          -- Rainbow Delimiters (Colorful brackets)
+          -- ═══════════════════════════════════════════════════════
+          RainbowDelimiterRed = { fg = colors.red },
+          RainbowDelimiterYellow = { fg = colors.yellow },
+          RainbowDelimiterBlue = { fg = colors.blue },
+          RainbowDelimiterOrange = { fg = colors.peach },
+          RainbowDelimiterGreen = { fg = colors.green },
+          RainbowDelimiterViolet = { fg = colors.mauve },
+          RainbowDelimiterCyan = { fg = colors.teal },
+          
+          -- ═══════════════════════════════════════════════════════
+          -- UI Transparency
+          -- ═══════════════════════════════════════════════════════
           
           -- Telescope transparency
           TelescopeNormal = { bg = "NONE" },
@@ -111,6 +246,10 @@ return {
           PmenuSel = { bg = colors.surface1, fg = colors.text, bold = true },
           PmenuSbar = { bg = colors.surface0 },
           PmenuThumb = { bg = colors.overlay0 },
+          
+          -- Indent guides
+          IblIndent = { fg = colors.surface1 },
+          IblScope = { fg = colors.lavender },
         }
       end,
     },

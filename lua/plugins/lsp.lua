@@ -160,39 +160,171 @@ return {
   },
 
   -- ════════════════════════════════════════════════════════════════════════
-  -- Treesitter (Syntax Highlighting)
+  -- Treesitter (Advanced Syntax Highlighting)
   -- ════════════════════════════════════════════════════════════════════════
   {
     "nvim-treesitter/nvim-treesitter",
     build = ":TSUpdate",
-    event = { "BufReadPost", "BufNewFile" },
-    cmd = { "TSUpdateSync", "TSUpdate", "TSInstall" },
+    lazy = false, -- Load immediately, not lazily
+    priority = 900, -- Load early (after colorscheme)
+    dependencies = {
+      "nvim-treesitter/nvim-treesitter-textobjects",
+    },
     opts = {
       ensure_installed = {
+        -- Web Development
         "html",
         "css",
+        "scss",
         "javascript",
         "typescript",
         "tsx",
         "json",
+        "json5",
+        "jsonc",
+        "graphql",
+        -- Backend & Systems
+        "java",
+        "kotlin",
         "python",
+        "rust",
+        "go",
+        "c",
+        "cpp",
+        "c_sharp",
+        -- DevOps & Config
         "lua",
         "vim",
         "vimdoc",
-        "markdown",
-        "markdown_inline",
         "bash",
+        "fish",
         "yaml",
         "toml",
+        "dockerfile",
+        "terraform",
+        -- Documentation & Data
+        "markdown",
+        "markdown_inline",
+        "regex",
+        "sql",
+        "xml",
+        -- Git
+        "git_config",
+        "gitcommit",
+        "gitignore",
+        "diff",
       },
+      sync_install = false,
+      auto_install = true,
       highlight = {
         enable = true,
         additional_vim_regex_highlighting = false,
+        -- Disable for very large files
+        disable = function(_, buf)
+          local max_filesize = 100 * 1024 -- 100 KB
+          local ok, stats = pcall(vim.loop.fs_stat, vim.api.nvim_buf_get_name(buf))
+          if ok and stats and stats.size > max_filesize then
+            return true
+          end
+        end,
       },
       indent = { enable = true },
+      incremental_selection = {
+        enable = true,
+        keymaps = {
+          init_selection = "<C-space>",
+          node_incremental = "<C-space>",
+          scope_incremental = false,
+          node_decremental = "<bs>",
+        },
+      },
+      textobjects = {
+        select = {
+          enable = true,
+          lookahead = true,
+          keymaps = {
+            ["af"] = { query = "@function.outer", desc = "Select outer function" },
+            ["if"] = { query = "@function.inner", desc = "Select inner function" },
+            ["ac"] = { query = "@class.outer", desc = "Select outer class" },
+            ["ic"] = { query = "@class.inner", desc = "Select inner class" },
+            ["aa"] = { query = "@parameter.outer", desc = "Select outer argument" },
+            ["ia"] = { query = "@parameter.inner", desc = "Select inner argument" },
+            ["ai"] = { query = "@conditional.outer", desc = "Select outer conditional" },
+            ["ii"] = { query = "@conditional.inner", desc = "Select inner conditional" },
+            ["al"] = { query = "@loop.outer", desc = "Select outer loop" },
+            ["il"] = { query = "@loop.inner", desc = "Select inner loop" },
+          },
+        },
+        move = {
+          enable = true,
+          set_jumps = true,
+          goto_next_start = {
+            ["]f"] = { query = "@function.outer", desc = "Next function start" },
+            ["]c"] = { query = "@class.outer", desc = "Next class start" },
+            ["]a"] = { query = "@parameter.inner", desc = "Next argument" },
+          },
+          goto_next_end = {
+            ["]F"] = { query = "@function.outer", desc = "Next function end" },
+            ["]C"] = { query = "@class.outer", desc = "Next class end" },
+          },
+          goto_previous_start = {
+            ["[f"] = { query = "@function.outer", desc = "Previous function start" },
+            ["[c"] = { query = "@class.outer", desc = "Previous class start" },
+            ["[a"] = { query = "@parameter.inner", desc = "Previous argument" },
+          },
+          goto_previous_end = {
+            ["[F"] = { query = "@function.outer", desc = "Previous function end" },
+            ["[C"] = { query = "@class.outer", desc = "Previous class end" },
+          },
+        },
+        swap = {
+          enable = true,
+          swap_next = {
+            ["<leader>sn"] = { query = "@parameter.inner", desc = "Swap with next parameter" },
+          },
+          swap_previous = {
+            ["<leader>sp"] = { query = "@parameter.inner", desc = "Swap with previous parameter" },
+          },
+        },
+      },
     },
     config = function(_, opts)
       require("nvim-treesitter.configs").setup(opts)
+    end,
+  },
+
+  -- ════════════════════════════════════════════════════════════════════════
+  -- Rainbow Delimiters (Colorful brackets/parentheses)
+  -- ════════════════════════════════════════════════════════════════════════
+  {
+    "HiPhish/rainbow-delimiters.nvim",
+    lazy = false, -- Load immediately with treesitter
+    dependencies = { "nvim-treesitter/nvim-treesitter" },
+    config = function()
+      local rainbow_delimiters = require("rainbow-delimiters")
+      vim.g.rainbow_delimiters = {
+        strategy = {
+          [""] = rainbow_delimiters.strategy["global"],
+          vim = rainbow_delimiters.strategy["local"],
+        },
+        query = {
+          [""] = "rainbow-delimiters",
+          lua = "rainbow-blocks",
+        },
+        priority = {
+          [""] = 110,
+          lua = 210,
+        },
+        highlight = {
+          "RainbowDelimiterRed",
+          "RainbowDelimiterYellow",
+          "RainbowDelimiterBlue",
+          "RainbowDelimiterOrange",
+          "RainbowDelimiterGreen",
+          "RainbowDelimiterViolet",
+          "RainbowDelimiterCyan",
+        },
+      }
     end,
   },
 
