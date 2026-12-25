@@ -83,6 +83,25 @@ return {
             fg = "#ffffff", -- pure white for dark variant
           },
         },
+        overrides = function(colors)
+          return {
+            ["@variable"] = { fg = colors.fg },
+            ["@variable.parameter"] = { fg = colors.orange, italic = true },
+            ["@variable.member"] = { fg = colors.cyan },
+            ["@property"] = { fg = colors.cyan },
+            ["@punctuation.bracket"] = { fg = colors.grey },
+            ["@punctuation.delimiter"] = { fg = colors.grey },
+            ["@punctuation.special"] = { fg = colors.pink },
+            ["@tag"] = { fg = colors.blue },
+            ["@tag.attribute"] = { fg = colors.cyan },
+            ["@tag.delimiter"] = { fg = colors.grey },
+            ["@operator"] = { fg = colors.purple },
+            ["@keyword.operator"] = { fg = colors.purple },
+            ["@lsp.type.variable"] = { fg = colors.fg },
+            ["@lsp.type.parameter"] = { fg = colors.orange, italic = true },
+            ["@lsp.type.property"] = { fg = colors.cyan },
+          }
+        end,
       }
       vim.cmd.colorscheme "cyberdream"
     end,
