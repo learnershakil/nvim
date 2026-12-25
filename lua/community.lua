@@ -6,6 +6,17 @@ return {
 
   -- ⚡ Productivity & UI
   { import = "astrocommunity.motion.flash-nvim" },
+  {
+    "folke/flash.nvim",
+    opts = {
+      modes = {
+        char = {
+          -- Exclude "T" so it does not overwrite BufferTabs toggle in normal mode
+          keys = { "f", "F", "t", ";", "," },
+        },
+      },
+    },
+  },
   -- LazyGit is built into AstroNvim v5 via toggleterm (<Leader>gg / <Leader>tl)
   { import = "astrocommunity.completion.avante-nvim" },
   { import = "astrocommunity.diagnostics.trouble-nvim" },
@@ -49,8 +60,8 @@ return {
         -- your config here
       }
 
-      -- Toggle BufferTabs with `t`
-      vim.keymap.set("n", "t", function() buffertabs.toggle() end, { desc = "Toggle BufferTabs" })
+      -- Toggle BufferTabs with `T` (Shift + T)
+      vim.keymap.set("n", "T", function() buffertabs.toggle() end, { noremap = true, silent = true, desc = "Toggle BufferTabs" })
     end,
   },
   {
