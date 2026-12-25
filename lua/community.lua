@@ -5,16 +5,16 @@ return {
   { import = "astrocommunity.recipes.disable-tabline" },
 
   -- ⚡ Productivity & UI
-  { import = "astrocommunity.motion.flash" },
-  { import = "astrocommunity.git.lazygit" },
-  { import = "astrocommunity.completion.avante" },
+  { import = "astrocommunity.motion.flash-nvim" },
+  -- LazyGit is built into AstroNvim v5 via toggleterm (<Leader>gg / <Leader>tl)
+  { import = "astrocommunity.completion.avante-nvim" },
   { import = "astrocommunity.diagnostics.trouble-nvim" },
-  { import = "astrocommunity.workflow.harpoon" },
+  { import = "astrocommunity.motion.harpoon" },
   { import = "astrocommunity.search.nvim-spectre" },
-  { import = "astrocommunity.editing.todo-comments-nvim" },
-  { import = "astrocommunity.editing.mini-surround" },
+  { import = "astrocommunity.editing-support.todo-comments-nvim" },
+  { import = "astrocommunity.motion.mini-surround" },
   { import = "astrocommunity.test.neotest" },
-  { import = "astrocommunity.markdown.render-markdown" },
+  { import = "astrocommunity.markdown-and-latex.render-markdown-nvim" },
 
   -- 🌍 Language Packs
   { import = "astrocommunity.pack.cpp" },       -- C, C++
@@ -25,7 +25,7 @@ return {
   { import = "astrocommunity.pack.go" },        -- Go
   { import = "astrocommunity.pack.python" },    -- Python
   { import = "astrocommunity.pack.swift" },     -- Swift
-  { import = "astrocommunity.pack.html_css" },  -- HTML, CSS
+  { import = "astrocommunity.pack.html-css" },  -- HTML, CSS
   { import = "astrocommunity.pack.toml" },      -- TOML (Solana config)
   { import = "astrocommunity.pack.json" },      -- JSON
 
@@ -37,6 +37,13 @@ return {
     },
     lazy = false,
     config = function()
+      -- Filter out events unsupported in Neovim 0.13 (e.g. 'BufModifiedSet')
+      local buffertabs_utils = require "buffertabs.utils"
+      buffertabs_utils.events = vim.tbl_filter(
+        function(ev) return vim.fn.exists("##" .. ev) == 1 end,
+        buffertabs_utils.events
+      )
+
       local buffertabs = require "buffertabs"
       buffertabs.setup {
         -- your config here

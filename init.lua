@@ -27,4 +27,3 @@ vim.keymap.set("n", "<S-Tab>", "<cmd>bprevious<CR>", { noremap = true, silent = 
 
 require "lazy_setup"
 require "polish"
-require "polish"
